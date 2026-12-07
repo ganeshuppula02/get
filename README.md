@@ -1,27 +1,35 @@
 # Undoable
 
-**An undo button and guardrails for AI coding agents** (Claude Code, Codex CLI, Gemini CLI, Cursor).
+**An undo button and guardrails for AI coding agents.**
+Works with Claude Code, Codex CLI and Gemini CLI (Cursor: experimental).
 
-Before an agent's command runs, Undoable checks it:
-- **safe** → runs
-- **risky** (deletes, overwrites, database changes) → backed up first; undo one action or a whole agent session
-- **permanent or protected by your rules** → waits for a person's yes (terminal, dashboard, Slack or Telegram)
+AI agents are fast, and sometimes they delete the wrong folder, drop a table, force-push over your work or read your `.env`. Undoable sits between the agent and your computer and checks every action before it runs:
+
+| What the agent does | What Undoable does |
+|---|---|
+| Reads, lists, builds, runs tests | 🟢 Lets it through. No prompts for normal work |
+| Deletes or overwrites files, changes a connected database | 🟡 Backs it up first, so you can undo it: `undoable undo` |
+| Something that can't be backed up: dropping a cloud database, deleting a bucket, a force-push, a live payment, an email | 🔴 Stops and asks a person, and tells the agent what to do instead |
+
+<p align="center"><img src="images/instead.png" width="720" alt="Undoable stopping an agent from deleting a Kubernetes namespace, and telling it what to do instead"></p>
 
 ## Install
 
-Windows (PowerShell):
+**Windows** (PowerShell):
 
 ```powershell
 irm https://raw.githubusercontent.com/ganeshuppula02/get/main/install.ps1 | iex
 ```
 
-Mac and Linux:
+**Mac and Linux:**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ganeshuppula02/get/main/install.sh | sh
 ```
 
-You need Node.js 20 or newer (the Windows installer offers to install it) and Git. Then, in the project your agent works on:
+You need Node.js 20 or newer (the Windows installer offers to install it) and Git.
+
+Then, in the project your agent works on:
 
 ```bash
 undoable setup
@@ -33,17 +41,41 @@ See it work in one minute, on a sample project (no agent needed):
 undoable demo
 ```
 
-Or ask how any command would be treated:
+## Try to break it
+
+`undoable check` tells you how any command would be treated. It never runs the command:
 
 ```bash
-undoable check "rm -rf build"                # backed up first
-undoable check "DELETE FROM orders WHERE id = 3"   # the rows are backed up first
-undoable check "terraform destroy"           # waits for a person
+undoable check "rm -rf build"                      # 🟡 backed up first
+undoable check "DELETE FROM orders WHERE id = 3"   # 🟡 the rows are backed up first
+undoable check "terraform destroy"                 # 🔴 waits for a person
+undoable check "aws s3 ls"                         # 🟢 only reads
 ```
+
+<p align="center"><img src="images/cloud.png" width="640" alt="undoable check on cloud commands: three stopped, one read let through"></p>
+
+## What it covers
+
+- **Files:** backs up before deletes and overwrites, including `rm -rf`, `Remove-Item`, `rd /s` and file edits. Undo one action, the last few minutes, or everything one agent did.
+- **Git:** backs up before `reset --hard`, `clean`, branch deletes and force-pushes, with a copy outside `.git` so even `rm -rf .git` can be undone.
+- **Databases:** asks before `DROP` and `TRUNCATE`; can give the agent its own login that can't drop tables (`undoable db-role`); instant rewind on Neon.
+- **Cloud:** stops deleting buckets, databases, servers, namespaces and encryption keys, and the quiet steps before them, like turning off deletion protection. Tested against 125 cloud commands.
+- **Windows:** PowerShell and cmd deletes get the same care as `rm`, including the registry.
+- **Secrets:** asks before the agent reads `.env` or keys, and before a commit, push or publish would share a key.
+- **Money and messages:** live payments, emails and posts wait for a person (test mode goes through).
+- **Packages:** asks before installing a package that doesn't exist, or looks like a misspelling of a popular one.
+- **Runaway agents:** notices an agent stuck in a loop or starting helper after helper, and asks before it burns more tokens.
+- **Your rules:** `.undoable/rules` lets you block folders, require a teammate's OK, or allow things you trust.
+
+<p align="center"><img src="images/windows.png" width="720" alt="undoable check on PowerShell deletes"></p>
+
+## Approve from anywhere
+
+When an agent can't ask in the terminal, approve or block from `undoable dashboard`, Slack or Telegram.
 
 ## The Undoable panel for Claude Code
 
-See what Undoable does while your agent works, beside the chat: what was backed up, what asked you, what your rules stopped, and what's waiting for your OK, with Undo, Approve and Block buttons. Needs Undoable 0.18 or newer and Claude Code 2.1.287 or newer. At the Claude Code prompt:
+See what Undoable does while your agent works, beside the chat: what was backed up, what asked you, and what's waiting for your OK, with Undo, Approve and Block buttons. Needs Claude Code 2.1.287 or newer. At the Claude Code prompt:
 
 ```
 /plugin install undoable --marketplace ganeshuppula02/get
@@ -51,8 +83,22 @@ See what Undoable does while your agent works, beside the chat: what was backed 
 
 Answer `y` to add the marketplace, press Enter for the scope, then type `/undoable` to open the panel.
 
-## About this repository
+## Privacy
 
-This repository only hosts the installers and the packaged program. Undoable is in private early testing; the source code is not public. Free to use for evaluation; see the LICENSE inside the package.
+- Undoable runs on your computer. Backups stay on your computer. There is no account and no tracking.
+- It contacts the npm and PyPI registries only to check package names before an install (turn this off with `UNDOABLE_PACKAGE_CHECKS=off`).
+- It contacts Slack, Telegram or Neon only if you set them up.
+- When it lists credentials an agent could reach (`undoable creds`), it shows names only, never values.
 
-Feedback and questions: message Ganesh Uppula on LinkedIn.
+## Remove it
+
+```bash
+undoable remove
+npm uninstall -g undoable-cli
+```
+
+## About
+
+Undoable is in early testing, built by Ganesh Uppula. This repository hosts the installers and the packaged program; the source code is not public. Free to use for evaluation; see the LICENSE inside the package.
+
+**Found something that slips through, or a prompt that's annoying?** That's the most useful feedback there is. Message Ganesh Uppula on LinkedIn.
