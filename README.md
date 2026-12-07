@@ -87,6 +87,7 @@ Answer `y` to add the marketplace, press Enter for the scope, then type `/undoab
 
 - Undoable runs on your computer. Backups stay on your computer. There is no account and no tracking.
 - It contacts the npm and PyPI registries only to check package names before an install (turn this off with `UNDOABLE_PACKAGE_CHECKS=off`).
+- Once a day it reads `version.json` from this repository, to tell you when a newer version is out (turn this off with `UNDOABLE_UPDATE_CHECK=off`). Nothing is sent.
 - It contacts Slack, Telegram or Neon only if you set them up.
 - When it lists credentials an agent could reach (`undoable creds`), it shows names only, never values.
 
