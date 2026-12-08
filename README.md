@@ -62,6 +62,7 @@ undoable check "aws s3 ls"                         # 🟢 only reads
 - **Cloud:** stops deleting buckets, databases, servers, namespaces and encryption keys, and the quiet steps before them, like turning off deletion protection. Tested against 125 cloud commands.
 - **Windows:** PowerShell and cmd deletes get the same care as `rm`, including the registry.
 - **Secrets:** asks before the agent reads `.env` or keys, and before a commit, push or publish would share a key.
+- **Wrong environment:** when the branch or task is staging/dev but the command uses a production key from `.env.production`, `--env production`, or a prod host, profile or cluster, a person decides. This is how an agent on a staging task wiped a production database in 2026.
 - **Hijacked agents:** stops uploading secret files (`curl -d @.env …`), git settings and hooks that run programs by themselves, and VS Code tasks that run when a folder opens.
 - **MCP tools:** GitHub, Slack, email, database and cloud servers get the same checks: reads go through; deletes, merges, deploys, sends and anything carrying a secret wait for you.
 - **Money and messages:** live payments, emails and posts wait for a person (test mode goes through).
