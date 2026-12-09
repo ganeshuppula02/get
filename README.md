@@ -41,6 +41,16 @@ See it work in one minute, on a sample project (no agent needed):
 undoable demo
 ```
 
+## Prove it's on
+
+Guard scripts can stop working without anyone noticing. This sends 26 fake dangerous actions to your agent's hook, exactly the way Claude Code (and Codex or Gemini, if you set them up) would, and shows what got stopped:
+
+```bash
+undoable selftest
+```
+
+Nothing runs. It uses a throwaway folder with fake keys, and ends with a score like `26/26 protected ✅`, or tells you what slipped through and how to fix it.
+
 ## Try to break it
 
 `undoable check` tells you how any command would be treated. It never runs the command:
