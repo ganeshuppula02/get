@@ -72,6 +72,7 @@ undoable check "aws s3 ls"                         # 🟢 only reads
 - **Cloud:** stops deleting buckets, databases, servers, namespaces and encryption keys, and the quiet steps before them, like turning off deletion protection. Tested against 125 cloud commands.
 - **Windows:** PowerShell and cmd deletes get the same care as `rm`, including the registry.
 - **Secrets:** asks before the agent reads `.env` or keys, and before a commit, push or publish would share a key.
+- **Agents without your live keys:** `undoable run claude` (or codex, gemini) starts the agent with live payment, cloud, database and GitHub keys taken out of its reach. `--allow NAME` keeps one on purpose.
 - **Keys you forgot about:** the moment you set it up, it tells you about live keys an agent could reach, including ones written into ordinary project files (`scripts/cleanup.sh:2  RAILWAY_TOKEN`). Names only, never values.
 - **Wrong environment:** when the branch or task is staging/dev but the command uses a production key from `.env.production`, `--env production`, or a prod host, profile or cluster, a person decides. This is how an agent on a staging task wiped a production database in 2026.
 - **Hijacked agents:** stops uploading secret files (`curl -d @.env …`), git settings and hooks that run programs by themselves, and VS Code tasks that run when a folder opens.
