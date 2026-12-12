@@ -62,8 +62,7 @@ else
   say "   export PATH=\"$bin:\$PATH\""
 fi
 say ""
-say "Next: go to a project your AI agent works on, and run setup there:"
-say "   cd /path/to/your/project"
-say "   undoable setup"
+say "Next, one command protects every AI agent on this computer (Claude Code, Cursor, Codex, Gemini):"
+say "   undoable start"
 say ""
 say "Remove it any time with: undoable remove   then   npm uninstall -g undoable-cli"

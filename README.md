@@ -29,11 +29,13 @@ curl -fsSL https://raw.githubusercontent.com/ganeshuppula02/get/main/install.sh 
 
 You need Node.js 20 or newer (the Windows installer offers to install it) and Git.
 
-Then, in the project your agent works on:
+Then one command protects every AI agent on your computer (Claude Code, Cursor, Codex CLI, Gemini CLI) in every folder, and proves it:
 
 ```bash
-undoable setup
+undoable start
 ```
+
+It finds the agents you have, sets them up, runs the self-test (for example `Claude Code: 26/26 ✅`), and tells you about any live keys an agent could reach. Restart your agents afterwards. For database protection and a few more options, run `undoable setup` inside a project.
 
 See it work in one minute, on a sample project (no agent needed):
 

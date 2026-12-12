@@ -72,9 +72,8 @@ function Install-Undoable {
   if ("$version" -match '^(undoable \S+)') { $version = $Matches[1] }
   Write-Host "[ok] $version" -ForegroundColor Green
   Write-Host ''
-  Write-Host 'Next: go to a project your AI agent works on, and run setup there:'
-  Write-Host '   cd C:\path\to\your\project' -ForegroundColor Cyan
-  Write-Host '   undoable setup' -ForegroundColor Cyan
+  Write-Host 'Next, one command protects every AI agent on this computer (Claude Code, Cursor, Codex, Gemini):'
+  Write-Host '   undoable start' -ForegroundColor Cyan
   Write-Host ''
   Write-Host 'Remove it any time with: undoable remove   then   npm uninstall -g undoable-cli'
 }
