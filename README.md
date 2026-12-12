@@ -1,7 +1,7 @@
 # Undoable
 
 **An undo button and guardrails for AI coding agents.**
-Works with Claude Code, Codex CLI and Gemini CLI (Cursor: experimental).
+Works with Claude Code, Cursor, Codex CLI and Gemini CLI.
 
 AI agents are fast, and sometimes they delete the wrong folder, drop a table, force-push over your work or read your `.env`. Undoable sits between the agent and your computer and checks every action before it runs:
 
