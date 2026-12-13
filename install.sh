@@ -32,10 +32,15 @@ say "✔ Node.js $major"
 # 2. Download
 tmp=$(mktemp -d 2>/dev/null || mktemp -d -t undoable)
 file="$tmp/undoable-cli-latest.tgz"
+# From the latest GitHub Release, so GitHub counts installs and updates (Undoable itself sends nothing).
+# Already installed? Then this is an update, counted separately. If the release isn't there, use the repo copy.
+kind=install
+command -v undoable >/dev/null 2>&1 && kind=update
+RELEASE="https://github.com/ganeshuppula02/get/releases/latest/download/undoable-$kind.tgz"
+fetch() { if command -v curl >/dev/null 2>&1; then curl -fsSL "$1" -o "$file"; elif command -v wget >/dev/null 2>&1; then wget -q "$1" -O "$file"; else fail "Neither curl nor wget is installed."; fi; }
 if [ -d "$BASE" ]; then cp "$BASE/undoable-cli-latest.tgz" "$file" 2>/dev/null # a local folder, for testing
-elif command -v curl >/dev/null 2>&1; then curl -fsSL "$BASE/undoable-cli-latest.tgz" -o "$file"
-elif command -v wget >/dev/null 2>&1; then wget -q "$BASE/undoable-cli-latest.tgz" -O "$file"
-else fail "Neither curl nor wget is installed."; fi
+elif [ -z "${UNDOABLE_DOWNLOAD:-}" ] && fetch "$RELEASE" 2>/dev/null && [ -s "$file" ]; then :
+else fetch "$BASE/undoable-cli-latest.tgz"; fi
 [ -s "$file" ] || fail "Could not download Undoable from $BASE. Check your internet connection and try again."
 say "✔ Downloaded"
 

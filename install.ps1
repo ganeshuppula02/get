@@ -45,7 +45,16 @@ function Install-Undoable {
   try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     if (Test-Path -LiteralPath $base -PathType Container) { Copy-Item -LiteralPath (Join-Path $base 'undoable-cli-latest.tgz') -Destination $file -Force } # a local folder, for testing
-    else { Invoke-WebRequest -UseBasicParsing -Uri "$base/undoable-cli-latest.tgz" -OutFile $file }
+    else {
+      # From the latest GitHub Release, so GitHub counts installs and updates (Undoable itself sends nothing).
+      # Already installed? Then this is an update, counted separately. If the release isn't there, use the repo copy.
+      $kind = if (Get-Command undoable -ErrorAction SilentlyContinue) { 'update' } else { 'install' }
+      $fromRelease = $false
+      if (-not $env:UNDOABLE_DOWNLOAD) {
+        try { Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/ganeshuppula02/get/releases/latest/download/undoable-$kind.tgz" -OutFile $file; $fromRelease = $true } catch { }
+      }
+      if (-not $fromRelease) { Invoke-WebRequest -UseBasicParsing -Uri "$base/undoable-cli-latest.tgz" -OutFile $file }
+    }
   } catch {
     Write-Host "Could not download Undoable from $base ($($_.Exception.Message)). Check your internet connection and try again." -ForegroundColor Red
     return
