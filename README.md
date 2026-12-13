@@ -109,6 +109,7 @@ Answer `y` to add the marketplace, press Enter for the scope, then type `/undoab
 - Once a day it reads `version.json` from this repository, to tell you when a newer version is out (turn this off with `UNDOABLE_UPDATE_CHECK=off`). Nothing is sent.
 - It contacts Slack, Telegram or Neon only if you set them up.
 - When it lists credentials an agent could reach (`undoable creds`), it shows names only, never values.
+- **How installs are counted:** the installer downloads Undoable from this repository's GitHub Releases, as `undoable-install.tgz` on a new computer or `undoable-update.tgz` when it's already installed. GitHub counts downloads of each file, and that total is the only number we see. Undoable itself sends nothing, and no one is identified.
 
 ## Remove it
 
