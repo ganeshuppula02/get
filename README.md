@@ -74,6 +74,7 @@ undoable check "aws s3 ls"                         # 🟢 only reads
 - **Cloud:** stops deleting buckets, databases, servers, namespaces and encryption keys, and the quiet steps before them, like turning off deletion protection. Tested against 125 cloud commands.
 - **Windows:** PowerShell and cmd deletes get the same care as `rm`, including the registry.
 - **Secrets:** asks before the agent reads `.env` or keys, and before a commit, push or publish would share a key.
+- **Real sizes in every question:** "If you say yes, it removes 214 files (37 MB)", "…moves the branch back 2 commits", "…destroys 23 resources". Measured without running anything, so people know what they're approving.
 - **Teams:** `undoable team init` shares the setup through git, `team join` checks each teammate is protected, a pull-request check fails any change that weakens the guardrails (a removed rule, a swapped approver, bypass mode), and `team report` merges everyone's week into one page.
 - **A report to share:** `undoable report --html` makes one page for the week: what agents did, what was stopped or undone, a selftest score and live keys found. No secrets in it, nothing sent anywhere.
 - **Agents without your live keys:** `undoable run claude` (or codex, gemini) starts the agent with live payment, cloud, database and GitHub keys taken out of its reach. `--allow NAME` keeps one on purpose.
