@@ -118,6 +118,16 @@ undoable remove
 npm uninstall -g undoable-cli
 ```
 
+## Feedback
+
+Tried it? Two minutes of feedback helps a lot:
+
+```bash
+undoable feedback
+```
+
+It opens a ready-to-fill page here (a public GitHub issue) with four short questions. Only Undoable's version, your operating system and which agents are set up are filled in, never code, keys or file names, and nothing is sent until you press Submit. You can also open an issue directly.
+
 ## About
 
 Undoable is in early testing, built by Ganesh Uppula. This repository hosts the installers and the packaged program; the source code is not public. Free to use for evaluation; see the LICENSE inside the package.
