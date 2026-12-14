@@ -53,6 +53,14 @@ undoable selftest
 
 Nothing runs. It uses a throwaway folder with fake keys, and ends with a score like `26/26 protected ✅`, or tells you what slipped through and how to fix it.
 
+**Would it have stopped real incidents?** Replay PocketOS, Replit, Nx and six more, step by step, against your own setup:
+
+```bash
+undoable selftest --incidents
+```
+
+Today: stopped 7 of 9, and the other 2 can be undone with one command. Where Undoable can't help, it says so and why.
+
 ## Try to break it
 
 `undoable check` tells you how any command would be treated. It never runs the command:
