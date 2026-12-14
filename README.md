@@ -84,6 +84,7 @@ undoable check "aws s3 ls"                         # 🟢 only reads
 - **Secrets:** asks before the agent reads `.env` or keys, and before a commit, push or publish would share a key.
 - **Real sizes in every question:** "If you say yes, it removes 214 files (37 MB)", "…moves the branch back 2 commits", "…destroys 23 resources". Measured without running anything, so people know what they're approving.
 - **Agent tiers:** different rules for different agents: trust Claude Code to deploy to staging, make Codex, helper agents or a junior's session ask first (`tier restricted codex helper` + `ask command: deploy* for restricted`).
+- **The STOP button:** one tap on your phone (Telegram or Slack), or `undoable stop`, and every AI agent on your computer stops: its next action is refused and agents started with `undoable run` are interrupted, until you press Resume.
 - **Rules you've earned:** `undoable suggest` reads what you approved again and again (never refused) and suggests letting it through. Cloud destroys, database wipes, money and secrets are never suggested.
 - **Secret files out of reach:** `undoable run claude --hide-secrets` moves `.env.production`, private keys and credential files out of the project while the agent runs, and puts them back when it exits.
 - **Teams:** `undoable team init` shares the setup through git, `team join` checks each teammate is protected, a pull-request check fails any change that weakens the guardrails (a removed rule, a swapped approver, bypass mode), and `team report` merges everyone's week into one page.
