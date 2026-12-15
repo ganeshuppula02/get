@@ -72,6 +72,8 @@ undoable check "terraform destroy"                 # 🔴 waits for a person
 undoable check "aws s3 ls"                         # 🟢 only reads
 ```
 
+Deletes hidden in code count too. If the agent writes a script that calls a cloud API to delete something (`fetch(url, {method: "DELETE"})`, `requests.delete(…)`, a Railway `volumeDelete`, `supabase.from(…).delete()`, `prisma.x.deleteMany()` …), then `node cleanup.js`, `python fix.py` or `npm run cleanup` waits for you before it runs.
+
 <p align="center"><img src="images/cloud.png" width="640" alt="undoable check on cloud commands: three stopped, one read let through"></p>
 
 ## What it covers
