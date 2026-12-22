@@ -78,6 +78,7 @@ Deletes hidden in code count too. If the agent writes a script that calls a clou
 
 ## What it covers
 
+- **What already happened:** `undoable scan` reads Claude Code's own session files on your computer and shows the deletes, wipes and leaked secrets of the last 30 days that nothing could have undone. Nothing is sent anywhere.
 - **A receipt after every agent turn** (Claude Code): every file that really changed, by edits, commands, scripts or helper agents, with one undo for the whole turn (`undoable undo t12`) or one file. It never overwrites work you did afterwards.
 - **Undo that is checked:** after every undo, each file is compared with how it was, byte for byte: `✅ Checked: 214 files are back exactly as before`, or it names what didn't come back.
 - **Stops when it can't check:** if Undoable crashes or can't start, Claude Code stops the action instead of letting it through (Claude Code 2.1.295 or newer).
