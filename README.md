@@ -78,6 +78,7 @@ Deletes hidden in code count too. If the agent writes a script that calls a clou
 
 ## What it covers
 
+- **A receipt after every agent turn** (Claude Code): every file that really changed, by edits, commands, scripts or helper agents, with one undo for the whole turn (`undoable undo t12`) or one file. It never overwrites work you did afterwards.
 - **Undo that is checked:** after every undo, each file is compared with how it was, byte for byte: `✅ Checked: 214 files are back exactly as before`, or it names what didn't come back.
 - **Stops when it can't check:** if Undoable crashes or can't start, Claude Code stops the action instead of letting it through (Claude Code 2.1.295 or newer).
 - **Files:** backs up before deletes and overwrites, including `rm -rf`, `Remove-Item`, `rd /s` and file edits. Undo one action, the last few minutes, or everything one agent did.
