@@ -84,6 +84,6 @@ function Install-Undoable {
   Write-Host 'Next, one command protects every AI agent on this computer (Claude Code, Cursor, Codex, Gemini):'
   Write-Host '   undoable start' -ForegroundColor Cyan
   Write-Host ''
-  Write-Host 'Remove it any time with: undoable remove   then   npm uninstall -g undoable-cli'
+  Write-Host 'To remove it: first  undoable remove   (it prints the npm command for the rest)'
 }
 Install-Undoable

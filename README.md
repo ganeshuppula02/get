@@ -35,7 +35,7 @@ Then one command protects every AI agent on your computer (Claude Code, Cursor, 
 undoable start
 ```
 
-It finds the agents you have, sets them up, runs the self-test (for example `Claude Code: 26/26 ✅`), and tells you about any live keys an agent could reach. Restart your agents afterwards. For database protection and a few more options, run `undoable setup` inside a project.
+It finds the agents you have, sets them up, runs the self-test (for example `Claude Code: 29/29 ✅`), and tells you about any live keys an agent could reach. Restart your agents afterwards. For database protection and a few more options, run `undoable setup` inside a project.
 
 See it work in one minute, on a sample project (no agent needed):
 
@@ -45,13 +45,13 @@ undoable demo
 
 ## Prove it's on
 
-Guard scripts can stop working without anyone noticing. This sends 26 fake dangerous actions to your agent's hook, exactly the way Claude Code (and Codex or Gemini, if you set them up) would, and shows what got stopped:
+Guard scripts can stop working without anyone noticing. This sends 29 fake dangerous actions to your agent's hook, exactly the way Claude Code (and Codex or Gemini, if you set them up) would, and shows what got stopped:
 
 ```bash
 undoable selftest
 ```
 
-Nothing runs. It uses a throwaway folder with fake keys, and ends with a score like `26/26 protected ✅`, or tells you what slipped through and how to fix it.
+Nothing runs. It uses a throwaway folder with fake keys, and ends with a score like `29/29 protected ✅`, or tells you what slipped through and how to fix it.
 
 **Would it have stopped real incidents?** Replay PocketOS, Replit, Nx and six more, step by step, against your own setup:
 
@@ -78,6 +78,8 @@ Deletes hidden in code count too. If the agent writes a script that calls a clou
 
 ## What it covers
 
+- **Undo that is checked:** after every undo, each file is compared with how it was, byte for byte: `✅ Checked: 214 files are back exactly as before`, or it names what didn't come back.
+- **Stops when it can't check:** if Undoable crashes or can't start, Claude Code stops the action instead of letting it through (Claude Code 2.1.295 or newer).
 - **Files:** backs up before deletes and overwrites, including `rm -rf`, `Remove-Item`, `rd /s` and file edits. Undo one action, the last few minutes, or everything one agent did.
 - **Git:** backs up before `reset --hard`, `clean`, branch deletes and force-pushes, with a copy outside `.git` so even `rm -rf .git` can be undone.
 - **Databases:** asks before `DROP` and `TRUNCATE`; can give the agent its own login that can't drop tables (`undoable db-role`); instant rewind on Neon.
@@ -134,6 +136,10 @@ Answer `y` to add the marketplace, press Enter for the scope, then type `/undoab
 undoable remove
 npm uninstall -g undoable-cli
 ```
+
+Run them in this order. If you uninstall first, Claude Code can't start Undoable's check and refuses every action until you take the hook out.
+
+**What it isn't:** a sandbox. It reads what an agent is about to run and decides, so code that hides what it does well enough can get past it.
 
 ## Feedback
 
