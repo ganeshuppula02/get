@@ -1,10 +1,22 @@
-# Undoable panel for Claude Code
+# Undoable for Claude Code
 
-A live panel beside the chat that shows what [Undoable](https://github.com/ganeshuppula02/get) did in this project while your agent works: what was backed up, what asked you, what your rules stopped, and what's waiting for your OK. Each backed-up action has an **Undo** button, waiting requests have **Approve** and **Block**, and **Undo this session** puts back everything the last agent session changed (after you confirm). The status line shows a one-line summary.
+An undo button for Claude Code. Undoable backs up files before a command or edit changes them, asks you before something that can't be undone, and shows a receipt after every turn with what really changed.
 
-The panel only reads `undoable status --json` and runs the same `undoable` commands you would type. It never changes how Undoable decides anything. It needs Undoable 0.18 or newer:
+```
+claude plugin install undoable --marketplace ganeshuppula02/get
+```
 
-- Windows: `irm https://raw.githubusercontent.com/ganeshuppula02/get/main/install.ps1 | iex`
-- Mac/Linux: `curl -fsSL https://raw.githubusercontent.com/ganeshuppula02/get/main/install.sh | sh`
+Then restart Claude Code. It needs [Node.js](https://nodejs.org) 20 or newer and Claude Code 2.1.295 or newer. Type these in the chat:
 
-Open it any time with `/undoable`.
+- `/undoable`: the panel, with Undo, Approve and Block buttons
+- `/undoable undo turn`: put back everything the last turn changed
+- `/undoable receipts`: what every turn changed
+- `/undoable help`: the rest
+
+**What it can't do:** without Node.js the checks can't run, and Claude Code carries on without them. The status line tells you when that's the case. No tool can catch everything, so keep your normal backups.
+
+**Already use Undoable from the terminal?** Keep both. The normal install does the checking and the plugin only adds the panel and chat commands. Nothing is checked twice.
+
+**Privacy:** backups stay on your computer. No account, no tracking. More: https://github.com/ganeshuppula02/get
+
+**Update:** `claude plugin update undoable@undoable`. **Remove:** `claude plugin uninstall undoable@undoable` (your backups are kept in `~/.undoable`).

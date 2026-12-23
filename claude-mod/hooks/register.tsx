@@ -4,18 +4,15 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { PanelStatus, View } from '../types'
 
 /**
- * Undoable, beside the chat. Reads `undoable status --json` after every tool call and shows what was
+ * Undoable in the chat: the panel and the /undoable commands. (The protection itself is the command hooks in
+ * hooks.json, which run dist/cli.js.) Reads `undoable status --json` after every tool call and shows what was
  * backed up, what asked you, what your rules stopped and what's waiting for your OK, with Undo,
- * Approve and Block buttons that run the same `undoable` commands you would type. It never changes
- * how Undoable decides anything.
+ * Approve and Block buttons. It never changes how Undoable decides anything.
  */
 
 const PANE = 'undoable'
 const empty: View = { status: null, problem: null, message: null, isConfirmingSession: false }
 const view = atom({ plugin: 'undoable', key: 'view' } as const, empty, { shape: 'view-1' })
-
-const INSTALL_WIN = 'irm https://raw.githubusercontent.com/ganeshuppula02/get/main/install.ps1 | iex'
-const INSTALL_SH = 'curl -fsSL https://raw.githubusercontent.com/ganeshuppula02/get/main/install.sh | sh'
 
 const ICON: Record<string, string> = {
   'backed up': '💾',
@@ -26,68 +23,64 @@ const ICON: Record<string, string> = {
   expired: '·',
 }
 
-// How to start `undoable` here. On Windows it's a .cmd file in npm's folder, which only a shell starts,
-// and the PATH Claude Code passes on may differ from the terminal's: try the ways that work, keep the first.
-let isWindows: boolean | null = null
-let launcher: string[] | null = null
-let lastError = ''
+// The program is inside the plugin, next to this file; the hooks in hooks.json run the same one.
+let nodeProblem: string | null | undefined // undefined: not looked at yet
 
-const quote = (a: string) => (/^[\w.:/=@-]+$/.test(a) ? a : `'${a.replace(/'/g, "''")}'`)
+const NEEDS_NODE = 'Undoable is NOT protecting you yet: it needs Node.js 20 or newer. Install it from https://nodejs.org, then start Claude Code from a new terminal.'
 
-async function undoable($: EngineInterface, args: string[]) {
-  if (isWindows === null) isWindows = (await $.session.info()).platform === 'windows'
-  const cwd = await $.session.cwd()
-  const ways: string[][] = launcher
-    ? [launcher]
-    : isWindows
-      ? [['cmd', '/d', '/s', '/c', 'undoable'], ['cmd.exe', '/d', '/s', '/c', 'undoable'], ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', 'undoable'], ['pwsh', '-NoProfile', '-NonInteractive', '-Command', 'undoable']]
-      : [['undoable'], ['sh', '-lc', 'undoable']]
-  const errors: string[] = []
-  for (const way of ways) {
-    const isShellText = way[0] === 'sh' || /powershell|pwsh/i.test(way[0] ?? '')
-    const argv = isShellText ? [...way.slice(0, -1), `${way.at(-1)} ${args.map(quote).join(' ')}`] : [...way, ...args]
+/** The hooks are started with node: without it Claude Code carries on unchecked, so say so loudly. */
+async function checkNode($: EngineInterface): Promise<string | null> {
+  if (nodeProblem === undefined || nodeProblem !== null) {
     try {
-      const ran = await $.process.run(argv, { cwd, timeoutMs: 60_000 })
-      const out = `${ran.stdout}${ran.stderr}`
-      if (/is not recognized|not found|No such file|cannot find|CommandNotFoundException/i.test(out) && !ran.stdout.trim().startsWith('{')) {
-        errors.push(`${way[0]}: ${out.trim().split('\n')[0]}`)
-        continue
-      }
-      launcher = way
-      return ran
-    } catch (e) {
-      errors.push(`${way[0]}: ${(e as Error).message}`)
+      const ran = await $.process.run(['node', '--version'], { timeoutMs: 20_000 })
+      const major = Number(/^v(\d+)/.exec(ran.stdout.trim())?.[1] ?? 0)
+      nodeProblem = ran.exitCode === 0 && major >= 20 ? null : major ? `${NEEDS_NODE} (This computer has ${ran.stdout.trim()}.)` : NEEDS_NODE
+    } catch {
+      nodeProblem = NEEDS_NODE
     }
   }
-  lastError = errors.join(' · ').slice(0, 400)
-  throw new Error(lastError)
+  return nodeProblem
+}
+
+async function undoable($: EngineInterface, args: string[]) {
+  const problem = await checkNode($)
+  if (problem) throw new Error(problem)
+  return $.process.run(['node', `${$.plugin.root}/dist/cli.js`, ...args], { cwd: await $.session.cwd(), timeoutMs: 120_000 })
 }
 
 /** Read Undoable's status for the panel and the status line. */
 async function refresh($: EngineInterface) {
-  let ran: Awaited<ReturnType<typeof undoable>> | null
+  let problem: string | null = null
+  let ran: Awaited<ReturnType<typeof undoable>> | null = null
   try {
     ran = await undoable($, ['status', '--json'])
-  } catch {
-    ran = null
+    if (ran.exitCode !== 0 || !ran.stdout.trim().startsWith('{')) problem = `Undoable didn't answer: ${`${ran.stdout}${ran.stderr}`.trim().slice(0, 200)}`
+  } catch (e) {
+    problem = (e as Error).message
   }
-  if (!ran || ran.exitCode !== 0 || !ran.stdout.trim().startsWith('{')) {
-    const out = `${ran?.stdout ?? ''}${ran?.stderr ?? ''}`
-    const problem =
-      !ran
-        ? `Couldn't start undoable from Claude Code (${lastError || 'no answer'}).\nIf it isn't installed: ${isWindows ? INSTALL_WIN : INSTALL_SH}\nIf it is, restart Claude Code from a new terminal so it sees it.`
-        : /Unknown command|Usage|undo button for AI agents/i.test(out)
-          ? 'This panel needs Undoable 0.18 or newer: run the install line again to update.'
-          : `Undoable didn't answer: ${out.trim().slice(0, 200)}`
+  if (problem || !ran) {
     await update($, view, v => ({ ...v, status: null, problem }))
-    $.ui.status(undefined)
+    $.ui.status(nodeProblem ? '⚠️ Undoable is NOT protecting you: Node.js 20+ needed' : undefined)
     return
   }
   const status = JSON.parse(ran.stdout) as PanelStatus
   await update($, view, v => ({ ...v, status, problem: null }))
   const w = status.week
   const waiting = status.pending.length
-  $.ui.status(`🛡️ ${w.backedUp} backed up${w.stopped ? ` · ${w.stopped} stopped` : ''}${waiting ? ` · ${waiting} waiting for you` : ''}`)
+  $.ui.status(`🛡️ Undoable on · ${w.backedUp} backed up${w.stopped ? ` · ${w.stopped} stopped` : ''}${waiting ? ` · ${waiting} waiting for you` : ''}`)
+}
+
+/** The first session after installing: say that it works, and show the panel once. Later it opens with /undoable. */
+async function welcome($: EngineInterface) {
+  const problem = await checkNode($)
+  if (problem) {
+    $.ui.toast(problem)
+    return
+  }
+  if (await $.store.get('welcomed')) return
+  await $.store.set('welcomed', true)
+  $.ui.toast('🛡️ Undoable is on: changes are backed up first. /undoable help')
+  void $.ui.open({ id: PANE, title: 'Undoable' })
 }
 
 let isBusy = false // a second press while one runs (a double click) is ignored
@@ -100,7 +93,7 @@ async function act($: EngineInterface, args: string[]) {
     const ran = await undoable($, [...args, '--yes'])
     const said = (ran.stdout + ran.stderr).trim().split('\n').slice(0, 3).join('\n')
     const ok = ran.exitCode === 0
-    const message = `${ok ? '✅' : '⚠️'} ${said.replace(/^[✅↶🛑❌⚠️\s]+/u, '') || (ok ? 'Done.' : "It didn't work.")}`
+    const message = inChat(`${ok ? '✅' : '⚠️'} ${said.replace(/^[✅↶🛑❌⚠️\s]+/u, '') || (ok ? 'Done.' : "It didn't work.")}`)
     await update($, view, v => ({ ...v, message, isConfirmingSession: false }))
     $.ui.toast(message.split('\n')[0] ?? message)
     await refresh($)
@@ -109,19 +102,55 @@ async function act($: EngineInterface, args: string[]) {
   }
 }
 
+// What can be typed as  /undoable <command> …  Anything that needs a terminal, starts another program or sets
+// Undoable up isn't here.
+const CHAT = ['undo', 'approve', 'reject', 'receipt', 'receipts', 'stop', 'resume', 'status', 'scan', 'timeline', 'doctor', 'selftest', 'lock', 'unlock', 'creds'] as const
+const ASKS = new Set(['undo', 'approve', 'reject', 'unlock']) // they'd ask y/N in a terminal: typing them here is the answer
+
+const HELP = `Undoable commands you can type here:
+  /undoable                    the panel: what was backed up, what's waiting, Undo buttons
+  /undoable undo               put the latest thing back
+  /undoable undo turn          put back everything from the last turn (undo t3, undo s39: that one)
+  /undoable receipts           what every turn really changed
+  /undoable approve r1         let a stopped action run once
+  /undoable stop | resume      stop every agent, and let them work again
+  /undoable scan               what your agents already did that couldn't be undone
+  /undoable doctor             check that everything works`
+
+/** "undo t3 'my file.txt'" → ["undo", "t3", "my file.txt"] */
+const split = (text: string) => [...text.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(m => m[1] ?? m[2] ?? m[3] ?? '')
+
+/** The program says "undoable undo t2"; here that's typed as /undoable undo t2. */
+const inChat = (text: string) => text.replace(new RegExp(`(^|[^\\w/\\\\.@-])undoable (${CHAT.join('|')})\\b`, 'gm'), '$1/undoable $2')
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const started = await next(e)
-    await $.command.register({ name: 'undoable', description: "Show Undoable's panel: what was backed up, what's waiting, Undo buttons" })
-    void $.ui.open({ id: PANE, title: 'Undoable' })
+    await $.command.register({ name: 'undoable', description: "Undo, receipts and Undoable's panel", argumentHint: '[undo | undo turn | receipts | stop | help]' })
+    void welcome($)
     void refresh($)
     return started
   })
 
-  on('command.run', { command: 'undoable' }, async $ => {
-    await $.ui.open({ id: PANE, title: 'Undoable' })
-    await refresh($)
-    return { text: 'Undoable panel opened.' }
+  on('command.run', { command: 'undoable' }, async ($, e) => {
+    const args = split(e.args)
+    const cmd = args[0]
+    if (!cmd || cmd === 'panel') {
+      await $.ui.open({ id: PANE, title: 'Undoable' })
+      await refresh($)
+      return { text: 'Undoable panel opened. Everything else: /undoable help' }
+    }
+    if (cmd === 'help') return { text: HELP, isTextDisplayOnly: true }
+    // Only for the person: not for another plugin, another agent's message or a scheduled prompt.
+    if (!['composer', 'bridge', 'sdk'].includes(e.origin?.kind)) return { text: 'Undoable only takes this command from you, typed in the chat.' }
+    if (!(CHAT as readonly string[]).includes(cmd)) return { text: `"${cmd}" isn't something Undoable can do from the chat.\n\n${HELP}`, isTextDisplayOnly: true }
+    try {
+      const ran = await undoable($, [...args, ...(ASKS.has(cmd) && !args.includes('--yes') ? ['--yes'] : [])])
+      await refresh($)
+      return { text: inChat(`${ran.stdout}${ran.stderr}`.trim()) || 'Done.' }
+    } catch (err) {
+      return { text: `⚠️ ${(err as Error).message}` }
+    }
   })
 
   // After every tool call: what did Undoable just do? (Read without slowing the agent down.)

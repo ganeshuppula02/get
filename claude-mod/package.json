@@ -1,0 +1,7 @@
+{
+  "name": "undoable-plugin",
+  "version": "0.50.0",
+  "private": true,
+  "type": "module",
+  "undoablePlugin": true
+}

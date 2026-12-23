@@ -1,5 +1,14 @@
 {
   "name": "undoable",
-  "owner": { "name": "Ganesh Uppula" },
-  "plugins": [{ "name": "undoable", "source": "./claude-mod", "description": "A live Undoable panel beside the chat: what was backed up, what's waiting for you, and Undo buttons" }]
+  "owner": {
+    "name": "Ganesh Uppula"
+  },
+  "plugins": [
+    {
+      "name": "undoable",
+      "source": "./claude-mod",
+      "description": "An undo button for Claude Code: backs up what it changes, asks before what can't be undone, and gives you a receipt after every turn"
+    }
+  ],
+  "description": "Undoable: an undo button and guardrails for AI coding agents"
 }

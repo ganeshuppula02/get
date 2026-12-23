@@ -15,6 +15,16 @@ AI agents are fast, and sometimes they delete the wrong folder, drop a table, fo
 
 ## Install
 
+**Only use Claude Code?** Install the plugin, in any terminal, then restart Claude Code:
+
+```bash
+claude plugin install undoable --marketplace ganeshuppula02/get
+```
+
+That's all. Type `/undoable help` in the chat to see what it can do. It needs Node.js 20 or newer, Git, and Claude Code 2.1.295 or newer.
+
+**Use Cursor, Codex or Gemini too, or want the `undoable` command in your terminal?** Use the full install. You can have both: nothing is checked twice.
+
 **Windows** (PowerShell):
 
 ```powershell
@@ -113,15 +123,20 @@ Deletes hidden in code count too. If the agent writes a script that calls a clou
 
 When an agent can't ask in the terminal, approve or block from `undoable dashboard`, Slack or Telegram.
 
-## The Undoable panel for Claude Code
+## In the Claude Code chat
 
-See what Undoable does while your agent works, beside the chat: what was backed up, what asked you, and what's waiting for your OK, with Undo, Approve and Block buttons. Needs Claude Code 2.1.287 or newer. At the Claude Code prompt:
+With the plugin, everything is one message away:
 
-```
-/plugin install undoable --marketplace ganeshuppula02/get
-```
+| Type | What happens |
+|---|---|
+| `/undoable` | The panel: what was backed up, what asked you, what's waiting, with Undo, Approve and Block buttons |
+| `/undoable undo turn` | Puts back everything the last turn changed |
+| `/undoable receipts` | What every turn really changed |
+| `/undoable stop` | Stops every agent, until `/undoable resume` |
 
-Answer `y` to add the marketplace, press Enter for the scope, then type `/undoable` to open the panel.
+The status line shows `🛡️ Undoable on`. If Node.js is missing the checks can't run and Claude Code carries on without them, and the status line says that instead. The full install is stricter: there, a check that can't run stops the action.
+
+Update it with `claude plugin update undoable@undoable`.
 
 ## Privacy
 
@@ -130,7 +145,7 @@ Answer `y` to add the marketplace, press Enter for the scope, then type `/undoab
 - Once a day it reads `version.json` from this repository, to tell you when a newer version is out (turn this off with `UNDOABLE_UPDATE_CHECK=off`). Nothing is sent.
 - It contacts Slack, Telegram or Neon only if you set them up.
 - When it lists credentials an agent could reach (`undoable creds`), it shows names only, never values.
-- **How installs are counted:** the installer downloads Undoable from this repository's GitHub Releases, as `undoable-install.tgz` on a new computer or `undoable-update.tgz` when it's already installed. GitHub counts downloads of each file, and that total is the only number we see. Undoable itself sends nothing, and no one is identified.
+- **How installs are counted:** the installer downloads Undoable from this repository's GitHub Releases, as `undoable-install.tgz` on a new computer or `undoable-update.tgz` when it's already installed. GitHub counts downloads of each file, and that total is the only number we see. Plugin installs aren't counted by us at all. Undoable itself sends nothing, and no one is identified.
 
 ## Remove it
 
@@ -138,6 +153,8 @@ Answer `y` to add the marketplace, press Enter for the scope, then type `/undoab
 undoable remove
 npm uninstall -g undoable-cli
 ```
+
+The plugin: `claude plugin uninstall undoable@undoable`. Your backups stay in `~/.undoable`.
 
 Run them in this order. If you uninstall first, Claude Code can't start Undoable's check and refuses every action until you take the hook out.
 
