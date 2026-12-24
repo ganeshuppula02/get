@@ -1,6 +1,6 @@
 {
   "name": "undoable",
-  "version": "0.53.0",
+  "version": "0.53.1",
   "description": "An undo button for Claude Code: backs up what it changes, asks before what can't be undone, and gives you a receipt after every turn",
   "author": {
     "name": "Ganesh Uppula"
