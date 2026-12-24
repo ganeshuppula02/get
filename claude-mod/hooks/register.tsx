@@ -104,7 +104,7 @@ async function act($: EngineInterface, args: string[]) {
 
 // What can be typed as  /undoable <command> …  Anything that needs a terminal, starts another program or sets
 // Undoable up isn't here.
-const CHAT = ['undo', 'approve', 'reject', 'receipt', 'receipts', 'stop', 'resume', 'status', 'scan', 'timeline', 'doctor', 'selftest', 'lock', 'unlock', 'creds'] as const
+const CHAT = ['undo', 'approve', 'reject', 'receipt', 'receipts', 'worktrees', 'stop', 'resume', 'status', 'scan', 'timeline', 'doctor', 'selftest', 'lock', 'unlock', 'creds'] as const
 const ASKS = new Set(['undo', 'approve', 'reject', 'unlock']) // they'd ask y/N in a terminal: typing them here is the answer
 
 const HELP = `Undoable commands you can type here:
@@ -112,6 +112,7 @@ const HELP = `Undoable commands you can type here:
   /undoable undo               put the latest thing back
   /undoable undo turn          put back everything from the last turn (undo t3, undo s39: that one)
   /undoable receipts           what every turn really changed
+  /undoable worktrees          agents' separate copies; bring a deleted one back
   /undoable approve r1         let a stopped action run once
   /undoable stop | resume      stop every agent, and let them work again
   /undoable scan               what your agents already did that couldn't be undone
